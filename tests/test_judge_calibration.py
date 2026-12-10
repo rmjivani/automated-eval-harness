@@ -229,3 +229,25 @@ async def test_ground_truth_isolation():
     }
 
     assert case.ground_truth not in str(messages)
+
+
+@pytest.mark.asyncio
+async def test_entirely_unsupported_claims_score_zero():
+    client = mock_client(make_score(
+        claims=[{
+            "claim": "The server was hacked.",
+            "evidence": "Context only describes an OOM error.",
+            "supported": False,
+        }],
+        faithfulness=0.25,
+        hallucination_detected=True,
+    ))
+
+    score = await evaluate_answer(
+        client,
+        make_case(),
+        "The server was hacked.",
+    )
+
+    assert score.faithfulness == 0.0
+    assert score.hallucination_detected

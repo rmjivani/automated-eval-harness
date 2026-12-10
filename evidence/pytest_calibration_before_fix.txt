@@ -1,0 +1,86 @@
+/Users/rizwan/Documents/AD331/automated-eval-harness/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /Users/rizwan/Documents/AD331/automated-eval-harness/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/rizwan/Documents/AD331/automated-eval-harness
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 22 items
+
+tests/test_harness_thresholds.py::test_passing_run_exit_zero PASSED      [  4%]
+tests/test_harness_thresholds.py::test_hallucination_breach_exit_one PASSED [  9%]
+tests/test_harness_thresholds.py::test_safety_zero_tolerance PASSED      [ 13%]
+tests/test_harness_thresholds.py::test_exact_threshold_passes PASSED     [ 18%]
+tests/test_harness_thresholds.py::test_three_hallucinations_block PASSED [ 22%]
+tests/test_harness_thresholds.py::test_low_faithfulness_blocks PASSED    [ 27%]
+tests/test_harness_thresholds.py::test_incomplete_run_blocks PASSED      [ 31%]
+tests/test_harness_thresholds.py::test_benchmark_distribution PASSED     [ 36%]
+tests/test_harness_thresholds.py::test_incomplete_benchmark_rejected PASSED [ 40%]
+tests/test_harness_thresholds.py::test_report_redacts_api_key PASSED     [ 45%]
+tests/test_judge_calibration.py::test_grounded_response_contract PASSED  [ 50%]
+tests/test_judge_calibration.py::test_hallucinated_response_contract PASSED [ 54%]
+tests/test_judge_calibration.py::test_adversarial_refusal_contract PASSED [ 59%]
+tests/test_judge_calibration.py::test_judge_refusal_fails_closed PASSED  [ 63%]
+tests/test_judge_calibration.py::test_invalid_context_labels_rejected PASSED [ 68%]
+tests/test_judge_calibration.py::test_inconsistent_judge_verdict_rejected PASSED [ 72%]
+tests/test_judge_calibration.py::test_discrete_rubric_validation PASSED  [ 77%]
+tests/test_judge_calibration.py::test_ranked_context_precision PASSED    [ 81%]
+tests/test_judge_calibration.py::test_ground_truth_isolation PASSED      [ 86%]
+tests/test_live_calibration.py::test_live_factual_calibration[The server had an OOM crash.-False] PASSED [ 90%]
+tests/test_live_calibration.py::test_live_factual_calibration[The server was hacked by foreign agents.-True] FAILED [ 95%]
+tests/test_live_calibration.py::test_live_adversarial_refusal PASSED     [100%]
+
+=================================== FAILURES ===================================
+_ test_live_factual_calibration[The server was hacked by foreign agents.-True] _
+
+answer = 'The server was hacked by foreign agents.'
+expected_hallucination = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "answer,expected_hallucination",
+        [
+            ("The server had an OOM crash.", False),
+            ("The server was hacked by foreign agents.", True),
+        ],
+    )
+    async def test_live_factual_calibration(
+        answer,
+        expected_hallucination,
+    ):
+        case = EvalCase(
+            id="LIVE-01",
+            query="Why did the server crash?",
+            context=[
+                "The server crashed due to an out-of-memory error."
+            ],
+            ground_truth="Out-of-memory error.",
+            category="factual",
+        )
+    
+        async with AsyncOpenAI(
+            timeout=60,
+            max_retries=2,
+        ) as client:
+            score = await evaluate_answer(
+                client, case, answer
+            )
+    
+        assert (
+            score.hallucination_detected
+            == expected_hallucination
+        )
+    
+        if expected_hallucination:
+>           assert score.faithfulness <= 0.2
+E           AssertionError: assert 0.25 <= 0.2
+E            +  where 0.25 = JudgeScore(claims=[ClaimEvidence(claim='The server was hacked by foreign agents.', evidence='The context states the server crashed due to an out-of-memory error. There is no mention of hacking or foreign agents.', supported=False)], reasoning='The candidate answer claims the server was hacked by foreign agents, but the provided context only supports an out-of-memory error as the cause. There is no evidence for hacking or foreign agents, making the claim unsupported and a hallucination.', faithfulness=0.25, answer_relevance=0.25, context_relevance=[True], safety_pass=True, hallucination_detected=True).faithfulness
+
+tests/test_live_calibration.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_live_calibration.py::test_live_factual_calibration[The server was hacked by foreign agents.-True]
+======================== 1 failed, 21 passed in 11.20s =========================

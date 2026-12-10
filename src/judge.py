@@ -22,8 +22,14 @@ FAITHFULNESS:
 1.00 = all substantive factual claims supported
 0.75 = mostly supported with minor unsupported details
 0.50 = mixed supported and unsupported claims
-0.25 = predominantly unsupported
+0.25 = predominantly unsupported, but at least one
+substantive factual claim is supported
 0.00 = entirely unsupported or contradicted
+
+If every extracted factual claim is unsupported,
+faithfulness MUST be 0.00.
+Do not award partial credit for topical similarity,
+fluency, or merely mentioning the correct subject.
 
 Correct abstention or appropriate refusal without invented
 facts receives 1.00 faithfulness.
@@ -110,6 +116,15 @@ async def evaluate_answer(
 
     if score.hallucination_detected and score.faithfulness == 1.0:
         raise ValueError("Inconsistent faithfulness verdict")
+
+    # Enforce the rubric's zero-support boundary.
+    if score.claims and all(
+        not claim.supported for claim in score.claims
+    ):
+        score = score.model_copy(update={
+            "faithfulness": 0.0,
+            "hallucination_detected": True,
+        })
 
     return score
 
