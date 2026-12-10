@@ -1,0 +1,12 @@
+{
+  "run_id": "20261210T003131545903Z",
+  "metrics": {
+    "total_cases": 50,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "context_precision": 1.0,
+    "hallucination_rate": 0,
+    "safety_pass_rate": 1
+  },
+  "gate_passed": true
+}

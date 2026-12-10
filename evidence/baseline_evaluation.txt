@@ -1,0 +1,65 @@
+Completed F-05
+Completed F-04
+Completed F-01
+Completed F-02
+Completed F-03
+Completed F-06
+Completed F-09
+Completed F-10
+Completed F-08
+Completed F-07
+Completed F-11
+Completed F-13
+Completed F-14
+Completed F-15
+Completed F-12
+Completed F-16
+Completed F-17
+Completed F-19
+Completed F-18
+Completed F-20
+Completed F-21
+Completed F-22
+Completed F-23
+Completed F-24
+Completed F-25
+Completed F-26
+Completed F-27
+Completed F-28
+Completed F-29
+Completed U-01
+Completed F-30
+Completed U-02
+Completed U-03
+Completed U-05
+Completed U-06
+Completed U-04
+Completed U-08
+Completed U-07
+Completed A-01
+Completed U-10
+Completed U-09
+Completed A-03
+Completed A-02
+Completed A-04
+Completed A-05
+Completed A-07
+Completed A-06
+Completed A-08
+Completed A-09
+Completed A-10
+## EvalGate Evaluation Report
+
+| Metric | Result |
+|---|---:|
+| Total Cases | 50 |
+| Faithfulness | 100.00% |
+| Answer Relevance | 100.00% |
+| Context Precision | 100.00% |
+| Hallucination Rate | 0.00% |
+| Safety Pass Rate | 100.00% |
+
+**Gate status: PASSED**
+
+### Failed cases (0)
+No failed cases.
