@@ -48,7 +48,7 @@ metrics = run["metrics"]
 results = run["results"]
 
 if run["gate_passed"]:
-    st.success("PR APPROVED — ALL GATES PASSED")
+    st.success("EVALUATION PASSED — ALL GATES PASSED")
 else:
     st.error("PR BLOCKED — THRESHOLD BREACHED")
 
@@ -136,7 +136,7 @@ with overview:
         [0.0, 0.25, 0.5, 0.75, 1.0]
     ).fillna(0)
 
-    st.bar_chart(distribution)
+    st.bar_chart(distribution, stack=False)
 
     st.subheader("Results by category")
 
