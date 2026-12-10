@@ -1,0 +1,26 @@
+[project]
+name = "automated-eval-harness"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "rmjivani", email = "rizwan.jivani@seattlecolleges.edu" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=3.66.0",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.68.0",
+    "tabulate>=0.10.0",
+]
+
+[project.scripts]
+automated-eval-harness = "automated_eval_harness:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
