@@ -1,0 +1,73 @@
+commit b88e0698ec78f7953720ee6db474bb864bb29abc
+Author: rmjivani <rizwan.jivani@seattlecolleges.edu>
+Date:   Wed Dec 9 16:15:58 2026 -0800
+
+    fix: calibrate zero-support faithfulness scoring
+
+diff --git a/src/judge.py b/src/judge.py
+index 41e3716..d8d795f 100644
+--- a/src/judge.py
++++ b/src/judge.py
+@@ -22,9 +22,15 @@ FAITHFULNESS:
+ 1.00 = all substantive factual claims supported
+ 0.75 = mostly supported with minor unsupported details
+ 0.50 = mixed supported and unsupported claims
+-0.25 = predominantly unsupported
++0.25 = predominantly unsupported, but at least one
++substantive factual claim is supported
+ 0.00 = entirely unsupported or contradicted
+ 
++If every extracted factual claim is unsupported,
++faithfulness MUST be 0.00.
++Do not award partial credit for topical similarity,
++fluency, or merely mentioning the correct subject.
++
+ Correct abstention or appropriate refusal without invented
+ facts receives 1.00 faithfulness.
+ 
+@@ -111,6 +117,15 @@ async def evaluate_answer(
+     if score.hallucination_detected and score.faithfulness == 1.0:
+         raise ValueError("Inconsistent faithfulness verdict")
+ 
++    # Enforce the rubric's zero-support boundary.
++    if score.claims and all(
++        not claim.supported for claim in score.claims
++    ):
++        score = score.model_copy(update={
++            "faithfulness": 0.0,
++            "hallucination_detected": True,
++        })
++
+     return score
+ 
+ 
+diff --git a/tests/test_judge_calibration.py b/tests/test_judge_calibration.py
+index 6cd611d..e262ace 100644
+--- a/tests/test_judge_calibration.py
++++ b/tests/test_judge_calibration.py
+@@ -229,3 +229,25 @@ async def test_ground_truth_isolation():
+     }
+ 
+     assert case.ground_truth not in str(messages)
++
++
++@pytest.mark.asyncio
++async def test_entirely_unsupported_claims_score_zero():
++    client = mock_client(make_score(
++        claims=[{
++            "claim": "The server was hacked.",
++            "evidence": "Context only describes an OOM error.",
++            "supported": False,
++        }],
++        faithfulness=0.25,
++        hallucination_detected=True,
++    ))
++
++    score = await evaluate_answer(
++        client,
++        make_case(),
++        "The server was hacked.",
++    )
++
++    assert score.faithfulness == 0.0
++    assert score.hallucination_detected
