@@ -8,3 +8,7 @@ __pycache__/
 .DS_Store
 .coverage
 .streamlit/secrets.toml
+
+# Local evaluation outputs
+runs/*.json
+runs/*.md
